@@ -1,0 +1,203 @@
+# High-resolution smoke test config — based on trial_013 best hyperparameters
+# Native dataset: avg 2480×2210, min 1991 max 2823 (w), min 1484 max 2523 (h)
+# Override INPUT block per run via --opts to step through resolutions
+
+DATASETS:
+  TEST:
+  - custom_test
+  TRAIN:
+  - custom_train
+INPUT:
+  HORIZONTAL_FLIP_PROB: 0.9024426661978918
+  MASK_FORMAT: bitmask
+  # Defaults — override at submission time with --opts for each resolution tier
+  MAX_SIZE_TEST: 2500
+  MAX_SIZE_TRAIN: 1333
+  MIN_SIZE_TEST:
+  - 1600
+  - 2000
+  MIN_SIZE_TRAIN:
+  - 800
+  - 1333
+  VERTICAL_FLIP_PROB: 0.996247489001659
+MODEL:
+  ANCHOR_GENERATOR:
+    ASPECT_RATIOS:
+    - - 0.5
+      - 1.0
+      - 2.0
+      - 4.0
+      - 8.0
+    - - 0.5
+      - 1.0
+      - 2.0
+      - 4.0
+      - 8.0
+    - - 0.5
+      - 1.0
+      - 2.0
+      - 4.0
+      - 8.0
+    - - 0.5
+      - 1.0
+      - 2.0
+      - 4.0
+      - 8.0
+    - - 0.5
+      - 1.0
+      - 2.0
+      - 4.0
+      - 8.0
+    SIZES:
+    - - 32
+    - - 64
+    - - 128
+    - - 256
+    - - 512
+  BACKBONE:
+    NAME: resnext101
+  FPN:
+    FUSE_TYPE: sum
+    NORM: GN
+  META_ARCHITECTURE: GeneralizedRCNN
+  POINT_HEAD:
+    COARSE_PRED_EACH_LAYER: true
+    CONV_DIM: 256
+    DISABLE_PRETRAINED_MASK_HEAD: false
+    FC_DIM: 1024
+    IMPORTANCE_SAMPLE_RATIO: 0.7449522229763454
+    IN_FEATURES:
+    - p2
+    - p3
+    - p4
+    - p5
+    NUM_CLASSES: 1
+    NUM_CONV: 3
+    NUM_POINTS: 196
+    OVERSAMPLE_RATIO: 3.0
+    SUBDIVISION_NUM_POINTS: 109
+    SUBDIVISION_STEPS: 4
+  RESNETS:
+    DEFORM_ON_PER_STAGE:
+    - false
+    - false
+    - false
+    - false
+  ROI_HEADS:
+    BATCH_SIZE_PER_IMAGE: 25
+    BG_IOU_THRESHOLD: 0.5
+    DETECTIONS_PER_IMAGE: 1
+    FG_IOU_THRESHOLD: 0.5
+    MASK_HEAD:
+      CONV_DIM: 256
+      FC_DIM: 1024
+      LOSS_WEIGHT: 1.0
+      NAME: PointRendMaskHead
+      NUM_CONV: 3
+      NUM_FC: 2
+      POINT_HEAD_ON: true
+      POOLER_RESOLUTION: 14
+      POOLER_SAMPLING_RATIO: 2
+      POOLER_TYPE: ''
+    NAME: PointRendROIHeads
+    NEGATIVE_FRACTION: 0.8019681644617664
+    NMS_THRESH_TEST: 0.5
+    NUM_CLASSES: 1
+    POSITIVE_FRACTION: 0.1105603715243567
+    SCORE_THRESH_TEST: 0.001
+  RPN:
+    NEGATIVE_THRESHOLD: 0.1713407939416142
+    POSITIVE_THRESHOLD: 0.1408713926724124
+  WEIGHTS: ''
+OUTPUT_DIR: smoke_test_highres
+SOLVER:
+  BASE_LR: 0.0005239619507609593
+  CHECKPOINT_PERIOD: 500
+  GAMMA: 0.1
+  IMS_PER_BATCH: 5
+  LR_SCHEDULER_NAME: WarmupMultiStepLR
+  MAX_ITER: 8000
+  MOMENTUM: 0.9
+  OPTIMIZER: AdamW
+  STEPS:
+  - 4000
+  - 6000
+  WARMUP_FACTOR: 0.001
+  WARMUP_ITERS: 1000
+  WEIGHT_DECAY: 0.0001
+datasets:
+  image_dirs:
+  - data/annotations/coco/train
+  - data/annotations/coco/valid
+  - data/annotations/coco/test
+  train_json: data/annotations/coco/train/_annotations.coco.json
+  val_json: data/annotations/coco/valid/_annotations.coco.json
+  test_json: data/annotations/coco/test/_annotations.coco.json
+model:
+  anchor_generator:
+    aspect_ratios:
+    - - 0.5
+      - 1.0
+      - 2.0
+    sizes:
+    - - 32
+      - 64
+    - - 64
+      - 128
+    - - 128
+      - 256
+    - - 256
+      - 512
+    - - 512
+      - 1024
+  backbone: resnext101
+  fpn:
+    fuse_type: sum
+    norm: GN
+  pointrend:
+    coarse_pred_each_layer: true
+    conv_dim: 256
+    disable_pretrained_mask_head: false
+    enabled: true
+    importance_sample_ratio: 0.7449522229763454
+    in_features:
+    - p2
+    - p3
+    - p4
+    - p5
+    num_conv: 3
+    num_points: 196
+    oversample_ratio: 3.0
+    subdivision_num_points: 109
+    subdivision_steps: 4
+  resnets:
+    deform_on_per_stage:
+    - false
+    - false
+    - false
+    - false
+roi_heads:
+  batch_size_per_image: 25
+  mask_head:
+    loss_weight: 1.0
+    num_conv: 3
+    pooler_resolution: 14
+    pooler_sampling_ratio: 2
+  negative_fraction: 0.8019681644617664
+  num_classes: 1
+  pooler_resolution: 14
+  pooler_sampling_ratio: 2
+  pooler_type: ROIAlignV2
+  positive_fraction: 0.1105603715243567
+  SCORE_THRESH_TEST: 0.001
+  NMS_THRESH_TEST: 0.5
+  DETECTIONS_PER_IMAGE: 1
+solver:
+  base_lr: 0.0005239619507609593
+  checkpoint_period: 500
+  ims_per_batch: 5
+  max_iter: 8000
+  type: AdamW
+  warmup_factor: 0.001
+  warmup_iters: 1000
+  weight_decay: 0.0001

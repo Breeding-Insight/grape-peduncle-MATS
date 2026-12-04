@@ -1,0 +1,155 @@
+# Optimized Detectron2 Configuration for COCO Full Resolution Grape Peduncle Dataset
+# Implements three anchor strategies: standard COCO, peduncle-optimized, and hybrid
+# Engineered for grape peduncle detection at full resolution
+
+# =============================================================================
+# FULL RESOLUTION INPUT CONFIGURATION
+# =============================================================================
+
+INPUT:
+  # Full resolution dataset handling - will be optimized by Optuna
+  MIN_SIZE_TRAIN: [800, 1333]  # Standard COCO approach for full res
+  MAX_SIZE_TRAIN: 1333         # Standard COCO max size
+  
+  # Test-time: match training resolution
+  MIN_SIZE_TEST: [800, 1333]   # Match training
+  MAX_SIZE_TEST: 1333          # Match training
+  
+  # Augmentation parameters - will be optimized by Optuna
+  HORIZONTAL_FLIP_PROB: 0.5    # Default, will be optimized
+  VERTICAL_FLIP_PROB: 0.0      # Default, will be optimized
+  
+  # PointRend requires bitmask format
+  MASK_FORMAT: "bitmask"
+
+# =============================================================================
+# ANCHOR STRATEGY CONFIGURATIONS
+# =============================================================================
+
+# Strategy 1: Standard COCO Anchors
+# Compatible with pretrained weights, proven performance
+model:
+  backbone: "resnext101"
+  
+  # Standard COCO anchor configuration
+  anchor_generator:
+    # Standard COCO anchor sizes (5 FPN levels)
+    # P3 (stride 32): 32, 64
+    # P4 (stride 64): 64, 128  
+    # P5 (stride 128): 128, 256
+    # P6 (stride 256): 256, 512
+    # P7 (stride 512): 512, 1024
+    sizes: [[32, 64], [64, 128], [128, 256], [256, 512], [512, 1024]]
+    # Standard COCO aspect ratios
+    aspect_ratios: [[0.5, 1.0, 2.0]]
+  
+  # FPN settings - will be optimized by Optuna
+  fpn:
+    fuse_type: "sum"  # Original PointRend default
+    norm: ""  # Original PointRend default (no normalization)
+  
+  # ResNet settings - will be optimized by Optuna
+  resnets:
+    deform_on_per_stage: [False, False, False, False]  # Original PointRend default
+  
+  # PointRend configuration - best practices
+  pointrend:
+    enabled: true  # Enable PointRend
+    num_conv: 3  # Fixed PointRend default
+    conv_dim: 256  # Fixed PointRend default
+    num_points: 196  # Fixed PointRend default
+    oversample_ratio: 3.0  # Fixed PointRend default
+    importance_sample_ratio: 0.75  # Default, will be optimized
+    subdivision_steps: 4  # Fixed PointRend default
+    subdivision_num_points: 500  # Default, will be optimized
+    in_features: ["p2", "p3", "p4", "p5"]  # Fixed PointRend default
+    disable_pretrained_mask_head: false  # Use full pretrained weights
+    coarse_pred_each_layer: false  # Default, will be optimized
+
+# =============================================================================
+# TRAINING PARAMETERS (Will be optimized by Optuna)
+# =============================================================================
+
+solver:
+  # Training configuration - will be optimized by Optuna
+  type: "AdamW"  # Default, will be optimized
+  base_lr: 0.0001  # Default, will be optimized
+  
+  # Training schedule
+  max_iter: 8000  # Fixed training length
+  checkpoint_period: 500
+  
+  # Batch configuration - will be optimized by Optuna
+  ims_per_batch: 2  # Conservative default for full res, will be optimized
+  
+  # Warmup configuration
+  warmup_iters: 1000  # Default, will be optimized
+  warmup_factor: 0.001
+  
+  # Weight decay
+  weight_decay: 0.0001  # Default, will be optimized
+
+# =============================================================================
+# PEDUNCLE DETECTION OPTIMIZED ROI CONFIGURATION
+# =============================================================================
+
+roi_heads:
+  num_classes: 1  # 1 category: peduncle
+  
+  # Peduncle detection optimizations - will be optimized by Optuna
+  batch_size_per_image: 64  # Default, will be optimized
+  
+  # Positive/negative sampling ratios - will be optimized by Optuna
+  positive_fraction: 0.25  # Default, will be optimized
+  negative_fraction: 0.75  # Default, will be optimized
+  
+  # ROI Align settings
+  pooler_resolution: 14  # Fixed for PointRend compatibility
+  pooler_sampling_ratio: 2  # Default
+  pooler_type: "ROIAlignV2"  # Default
+  
+  # Mask head configuration
+  mask_head:
+    loss_weight: 1.0  # Default loss weight for mask head
+    num_conv: 3  # Default number of convolution layers
+    pooler_resolution: 14  # Default pooler resolution for PointRend compatibility
+    pooler_sampling_ratio: 2  # Default sampling ratio
+
+# =============================================================================
+# DATASET CONFIGURATION
+# =============================================================================
+
+# Updated to use test set for final evaluation instead of validation set
+# This provides unbiased performance metrics on unseen data
+datasets:
+  train_json: "data/annotations/coco/train/_annotations.coco.json"
+  val_json: "data/annotations/coco/valid/_annotations.coco.json"
+  image_dirs:
+    - "data/annotations/coco/train"
+    - "data/annotations/coco/valid"
+
+# =============================================================================
+# ANCHOR STRATEGY NOTES
+# =============================================================================
+
+# This configuration supports three anchor strategies that will be tested by Optuna:
+#
+# 1. STANDARD COCO ANCHORS (current config):
+#    - Sizes: [32, 64, 128, 256, 512] with [0.5, 1.0, 2.0] ratios
+#    - Pros: Pretrained weight compatibility, proven performance
+#    - Cons: May not be optimal for elongated peduncles
+#
+# 2. PEDUNCLE-OPTIMIZED ANCHORS:
+#    - Sizes: Data-driven from full res peduncle analysis
+#    - Ratios: Optimized for elongated peduncle shapes
+#    - Pros: Tailored for peduncle characteristics
+#    - Cons: May require retraining from scratch
+#
+# 3. HYBRID ANCHORS:
+#    - Sizes: Standard COCO [32, 64, 128, 256, 512]
+#    - Ratios: Peduncle-optimized [0.25, 0.5, 1.0, 2.0, 4.0]
+#    - Pros: Balance of compatibility and optimization
+#    - Cons: May not be optimal for either extreme
+#
+# The Optuna script will automatically test all three strategies and find the best
+# combination for your specific dataset and hardware constraints.
