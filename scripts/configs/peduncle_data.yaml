@@ -1,0 +1,17 @@
+# Grape peduncle dataset configuration for YOLOv26x-seg
+# YOLOv8 format data.yaml file
+
+# Train/val/test paths
+path: data/annotations/coco  # Base path for all data
+train: train  # Training data path relative to 'path'
+val: valid    # Validation data path relative to 'path'
+
+# Class names
+names:
+  0: peduncle  # Only one class for the peduncle dataset
+
+# Number of classes
+nc: 1
+
+# Dataset description
+description: Grape peduncle segmentation dataset in COCO format 
