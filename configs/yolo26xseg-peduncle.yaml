@@ -1,0 +1,66 @@
+# YOLOv26x segmentation configuration for grape peduncle dataset
+# Configuration for training YOLOv26x-seg on the peduncle dataset with high-end hardware
+# Optimized for RTX 6000 Ada (48GB VRAM) and 128GB RAM
+
+# Core settings
+model: yolo26x-seg.pt
+data: data/annotations/peduncle_data.yaml
+output_dir: checkpoints/yolo26x_seg/peduncle_1
+
+# Training parameters - optimized for 48GB VRAM
+epochs: 100
+batch_size: 8  # Increased back to 8 given the 48GB VRAM confirmed
+img_size: 1280  # High resolution for better segmentation detail
+workers: 24  # Increased for 128GB RAM system - improves data loading speed
+
+# Model architecture parameters
+attention: sca  # Options: sca, eca, none
+use_repvgg: true
+optimizer: AdamW  # Options: SGD, Adam, AdamW
+
+# Early stopping
+patience: 15
+min_delta: 0.001
+
+# Hardware acceleration
+device: 0  # RTX 6000 Ada with 48GB VRAM
+amp: true  # Use Automatic Mixed Precision for better memory efficiency
+
+# Additional options
+save_period: 5
+verbose: false
+dropout: 0.0
+rect: true  # Enable rectangular training for varying aspect ratios
+
+# High-resolution specific options
+accumulate: 1  # No need for gradient accumulation with 48GB VRAM
+cache: ram  # Use RAM caching instead of disk caching (128GB RAM available)
+cache_images: 2000  # Cache more images in RAM for faster training
+multi_scale: true  # Enable multi-scale training for better generalization
+mosaic: 0.8  # Mosaic augmentation probability (reduces at 1280px)
+mixup: 0.15  # Mixup augmentation probability (slightly increased)
+copy_paste: 0.2  # Increased copy-paste augmentation (helps with segmentation)
+
+# Advanced data loading - leveraging 128GB RAM
+pin_memory: true  # Faster data transfer to GPU
+prefetch_factor: 4  # Prefetch more batches into memory
+num_workers_per_gpu: 12  # More workers per GPU given 128GB RAM
+
+# Segmentation-specific options for high-resolution training
+segmentation_settings:
+  task: segment
+  mask_ratio: 1  # No downsampling of masks for higher quality
+  overlap_mask: true
+  retina_masks: true
+  box_weight: 7.5
+  cls_weight: 0.5
+  # dfl_weight removed: YOLO26 dropped Distribution Focal Loss entirely
+  mask_weight: 4.0  # Increased for better mask quality at high-res
+  
+# Quality improvements for final model - leveraging available memory
+nbs: 64  # Nominal batch size for gradient stats
+close_mosaic: 10  # Disable mosaic augmentation for last 10 epochs (better fine details)
+cos_lr: true  # Cosine LR scheduler
+warmup_epochs: 3  # Warmup epochs
+weight_decay: 0.0005
+noval: false  # Validate during training 
