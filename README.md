@@ -1,6 +1,6 @@
 # Grape Leaf Trait Analysis Pipeline
 
-A Python-based image analysis pipeline using Mask R-CNN to extract morphological traits from grape leaf images.
+A Python-based image analysis pipeline using Mask R-CNN to extract morphological traits from grape leaf images. Code used to process the grape peduncle case study in morphometrics analysis tools for segmentation are stored here.
 
 ## Project Overview
 
@@ -64,10 +64,6 @@ The pipeline extracts the following leaf traits:
 - Python 3.10+
 - Required packages listed in requirements.txt
 - Command-line familiarity
-
-## Project Status
-
-Pipeline development in progress. This project builds upon existing work and data provided by Silvas Kirubakaran- Abiotic Stress Genetics Laboratory (USDA) and is coordinated by Arlyn John Ackerman. Active code development is performed by Arlyn Ackerman and Meseret Wondifraw.
 
 ## License
 
